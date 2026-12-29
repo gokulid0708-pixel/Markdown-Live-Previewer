@@ -1,0 +1,292 @@
+/* ==========================================================================
+   Markdown Live Previewer — Responsive Stylesheet
+   Breakpoints:
+   - Desktop: > 1024px (full side-by-side split + resizer + full toolbar)
+   - Tablet:  769px – 1024px (flexible split layout, compact controls)
+   - Mobile:  <= 768px (tabbed Editor / Preview, touch-friendly toolbar)
+   ========================================================================== */
+
+/* Medium Desktop / Small Laptop */
+@media (max-width: 1180px) {
+  .brand-title .brand-accent {
+    display: none;
+  }
+
+  .doc-title-btn {
+    max-width: 155px;
+  }
+
+  .width-control .seg-btn-sm {
+    padding: 0 6px;
+    font-size: 11px;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .topbar {
+    padding: 0 10px;
+    gap: 6px;
+  }
+
+  .nav-btn .btn-label {
+    display: none;
+  }
+
+  .nav-btn {
+    padding: 0 9px;
+  }
+
+  .save-badge {
+    display: none;
+  }
+
+  .topbar-divider {
+    display: none;
+  }
+
+  .toolbar {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  .toolbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* When toolbar scrolls horizontally on tablet/mobile, keep heading dropdown positioned cleanly via fixed/JS or visible */
+  .preview-scroll {
+    padding: 20px 22px 48px;
+  }
+
+  .width-control {
+    display: none;
+  }
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+  :root {
+    --topbar-h: 52px;
+    --pane-header-h: 44px;
+    --statusbar-h: 30px;
+  }
+
+  .topbar {
+    padding: 0 8px;
+    gap: 4px;
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .topbar-left {
+    flex: 0 0 auto;
+    gap: 6px;
+  }
+
+  .topbar-center {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+
+  .topbar-right {
+    flex: 0 0 auto;
+    gap: 4px;
+  }
+
+  .brand-title,
+  .doc-title-btn,
+  .view-switcher,
+  .dropdown-trigger .chevron {
+    display: none;
+  }
+
+  .nav-btn,
+  .icon-btn {
+    height: 34px;
+    width: 34px;
+    min-width: 34px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  /* Ensure mobile dropdowns span cleanly below topbar */
+  .topbar .dropdown-menu {
+    position: fixed;
+    top: calc(var(--topbar-h) + 6px);
+    left: 10px;
+    right: 10px;
+    min-width: auto;
+    max-height: calc(100dvh - var(--topbar-h) - 24px);
+    overflow-y: auto;
+  }
+
+  /* Show Editor / Preview Tabs */
+  .mobile-tabs {
+    display: flex;
+  }
+
+  /* Stack & switch panels via data-mobile-tab */
+  .workspace {
+    display: block;
+    position: relative;
+  }
+
+  .pane {
+    position: absolute;
+    inset: 0;
+    width: 100% !important;
+    height: 100%;
+    flex: none !important;
+  }
+
+  .split-resizer {
+    display: none !important;
+  }
+
+  .app-shell[data-mobile-tab="editor"] .editor-pane {
+    display: flex;
+  }
+
+  .app-shell[data-mobile-tab="editor"] .preview-pane {
+    display: none;
+  }
+
+  .app-shell[data-mobile-tab="preview"] .editor-pane {
+    display: none;
+  }
+
+  .app-shell[data-mobile-tab="preview"] .preview-pane {
+    display: flex;
+  }
+
+  /* Touch-friendly toolbar */
+  .toolbar {
+    gap: 3px;
+    padding-right: 6px;
+  }
+
+  .tool-btn {
+    height: 34px;
+    min-width: 34px;
+    padding: 0 7px;
+  }
+
+  #btn-expand-editor,
+  #btn-expand-preview,
+  #btn-sync-scroll {
+    display: none;
+  }
+
+  .line-numbers {
+    min-width: 34px;
+    padding: 14px 6px 28px 4px;
+    font-size: 12.5px;
+  }
+
+  .editor-highlight,
+  .markdown-input {
+    padding: 14px 12px 28px 12px;
+  }
+
+  .preview-scroll {
+    padding: 16px 16px 40px;
+  }
+
+  .preview-pane.is-fullscreen .preview-scroll {
+    padding: 58px 16px 48px;
+  }
+
+  .outline-drawer {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: min(260px, 82%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* Status bar compaction */
+  .statusbar {
+    padding: 0 10px;
+    font-size: 11px;
+    gap: 6px;
+  }
+
+  .status-hide-sm {
+    display: none;
+  }
+
+  #status-doc-name {
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #status-doc-name .status-key {
+    display: none;
+  }
+
+  /* Modals */
+  .modal-backdrop {
+    padding: 12px;
+  }
+
+  .shortcuts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .setting-row {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .range-group {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  .range-group input[type="range"] {
+    flex: 1;
+  }
+
+  .toast-container {
+    right: 12px;
+    left: 12px;
+    bottom: 38px;
+    max-width: none;
+  }
+}
+
+/* Very small phones */
+@media (max-width: 460px) {
+  .status-hide-xs,
+  .status-label,
+  .stat-label,
+  #status-save-text {
+    display: none;
+  }
+
+  #stat-words::after {
+    content: "w";
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 1px;
+  }
+
+  #stat-chars::after {
+    content: "c";
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 1px;
+  }
+
+  #stat-lines::after {
+    content: "L";
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-left: 1px;
+  }
+}

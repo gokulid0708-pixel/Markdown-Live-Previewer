@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Markdown Live Previewer — Write Markdown and preview formatted HTML instantly in your browser. Capstone project by Gokul M (25BCS112), KG College of Arts and Science.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https: http:; font-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'self';">
+  <title>Markdown Live Previewer</title>
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('mlp_theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) { /* Ignore storage errors during bootstrap */ }
+    })();
+  </script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell" data-view="split" data-mobile-tab="editor">
+    <!-- Top Navigation Bar -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <a href="#" class="brand" id="brand-home" title="Markdown Live Previewer">
+          <img src="assets/logo.svg" alt="Markdown Live Previewer logo" class="brand-logo" width="30" height="30">
+          <span class="brand-title">Markdown <span class="brand-accent">Previewer</span></span>
+        </a>
+
+        <span class="topbar-divider" aria-hidden="true"></span>
+
+        <button type="button" class="doc-title-btn" id="btn-doc-title" title="Click to rename document" aria-label="Rename current document">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span id="doc-name-display" class="doc-name-text">untitled.md</span>
+          <svg class="icon icon-xs doc-edit-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </button>
+
+        <div class="save-badge" id="save-badge" data-state="saved" role="status" aria-live="polite" title="Automatic LocalStorage save status">
+          <span class="save-dot" aria-hidden="true"></span>
+          <span id="save-badge-text">Saved</span>
+        </div>
+      </div>
+
+      <nav class="topbar-center" aria-label="Primary document actions">
+        <button type="button" class="nav-btn" id="btn-new" title="New Document (Ctrl+N)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+          <span class="btn-label">New</span>
+        </button>
+
+        <button type="button" class="nav-btn" id="btn-open" title="Open Markdown File (Ctrl+O)">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="btn-label">Open</span>
+        </button>
+        <input type="file" id="file-input" accept=".md,.markdown,.mdown,.mkd,.txt,text/markdown,text/plain" hidden aria-label="Choose a Markdown file to open">
+
+        <!-- Templates Dropdown -->
+        <div class="dropdown" id="dropdown-templates">
+          <button type="button" class="nav-btn dropdown-trigger" id="btn-templates" aria-haspopup="menu" aria-expanded="false" title="Load a Markdown template">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span class="btn-label">Templates</span>
+            <svg class="icon icon-xs chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu" role="menu" aria-labelledby="btn-templates">
+            <div class="menu-header">Starter Templates</div>
+            <button type="button" class="menu-item" role="menuitem" data-template="basic-notes">
+              <span class="menu-item-title">Basic Notes</span>
+              <span class="menu-item-desc">Simple structured lecture or study notes</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-template="project-docs">
+              <span class="menu-item-title">Project Documentation</span>
+              <span class="menu-item-desc">Architecture, modules, setup &amp; usage</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-template="readme">
+              <span class="menu-item-title">README File</span>
+              <span class="menu-item-desc">Repository overview with badges &amp; install</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-template="meeting-notes">
+              <span class="menu-item-title">Meeting Notes</span>
+              <span class="menu-item-desc">Agenda, discussion log &amp; action items</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-template="daily-journal">
+              <span class="menu-item-title">Daily Journal</span>
+              <span class="menu-item-desc">Goals, reflections &amp; tomorrow's plan</span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" data-template="task-checklist">
+              <span class="menu-item-title">Task Checklist</span>
+              <span class="menu-item-desc">Interactive-style GFM task lists &amp; milestones</span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" class="menu-item" role="menuitem" data-template="sample">
+              <span class="menu-item-title">Sample Showcase Document</span>
+              <span class="menu-item-desc">Demonstrates every supported Markdown feature</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- File / Export Actions Dropdown -->
+        <div class="dropdown" id="dropdown-actions">
+          <button type="button" class="nav-btn nav-btn-primary dropdown-trigger" id="btn-export" aria-haspopup="menu" aria-expanded="false" title="Save, Download, Export &amp; Document actions">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span class="btn-label">Export</span>
+            <svg class="icon icon-xs chevron" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="dropdown-menu dropdown-menu-right" role="menu" aria-labelledby="btn-export">
+            <div class="menu-header">Document</div>
+            <button type="button" class="menu-item" role="menuitem" id="menu-save">
+              <span class="menu-item-row"><span>Save to Browser</span><kbd>Ctrl+S</kbd></span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="menu-rename">
+              <span class="menu-item-row"><span>Rename Document…</span></span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <div class="menu-header">Download &amp; Print</div>
+            <button type="button" class="menu-item" role="menuitem" id="menu-download-md">
+              <span class="menu-item-row"><span>Download Markdown (.md)</span></span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="menu-export-html">
+              <span class="menu-item-row"><span>Export Preview as HTML (.html)</span></span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="menu-print">
+              <span class="menu-item-row"><span>Print Preview</span></span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <div class="menu-header">Clipboard</div>
+            <button type="button" class="menu-item" role="menuitem" id="menu-copy-md">
+              <span class="menu-item-row"><span>Copy Markdown</span></span>
+            </button>
+            <button type="button" class="menu-item" role="menuitem" id="menu-copy-html">
+              <span class="menu-item-row"><span>Copy Rendered HTML</span></span>
+            </button>
+            <div class="menu-divider" role="separator"></div>
+            <button type="button" class="menu-item menu-item-danger" role="menuitem" id="menu-clear">
+              <span class="menu-item-row"><span>Clear Document…</span></span>
+            </button>
+          </div>
+        </div>
+      </nav>
+
+      <div class="topbar-right">
+        <!-- View Switcher -->
+        <div class="segmented-control view-switcher" role="group" aria-label="Workspace layout view">
+          <button type="button" class="seg-btn" data-view-mode="editor" title="Expand Editor" aria-pressed="false">Editor</button>
+          <button type="button" class="seg-btn is-active" data-view-mode="split" title="Split View" aria-pressed="true">Split</button>
+          <button type="button" class="seg-btn" data-view-mode="preview" title="Expand Preview" aria-pressed="false">Preview</button>
+        </div>
+
+        <button type="button" class="icon-btn" id="btn-theme" title="Toggle Light / Dark theme" aria-label="Toggle color theme">
+          <svg class="icon icon-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          <svg class="icon icon-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        </button>
+
+        <button type="button" class="icon-btn" id="btn-settings" title="Editor Settings" aria-label="Open settings">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Mobile Tab Bar -->
+    <div class="mobile-tabs" role="tablist" aria-label="Switch between Editor and Preview">
+      <button type="button" role="tab" class="mobile-tab is-active" data-mobile-tab-btn="editor" aria-selected="true" aria-controls="editor-pane">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        Editor
+      </button>
+      <button type="button" role="tab" class="mobile-tab" data-mobile-tab-btn="preview" aria-selected="false" aria-controls="preview-pane">
+        <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        Preview
+      </button>
+    </div>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace" id="workspace">
+      <!-- Left Panel: Markdown Editor -->
+      <section class="pane editor-pane" id="editor-pane" aria-label="Markdown Editor">
+        <div class="pane-header toolbar-wrap">
+          <div class="toolbar" id="formatting-toolbar" role="toolbar" aria-label="Markdown formatting toolbar">
+            <!-- Heading dropdown -->
+            <div class="dropdown toolbar-dropdown" id="dropdown-heading">
+              <button type="button" class="tool-btn dropdown-trigger" id="btn-heading" title="Insert Heading" aria-haspopup="menu" aria-expanded="false">
+                <span class="tool-text">H</span>
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="dropdown-menu heading-menu" role="menu" aria-labelledby="btn-heading">
+                <button type="button" class="menu-item" role="menuitem" data-format="h1"><span class="h-preview h1-p">H1</span> <span>Heading 1</span></button>
+                <button type="button" class="menu-item" role="menuitem" data-format="h2"><span class="h-preview h2-p">H2</span> <span>Heading 2</span></button>
+                <button type="button" class="menu-item" role="menuitem" data-format="h3"><span class="h-preview h3-p">H3</span> <span>Heading 3</span></button>
+                <button type="button" class="menu-item" role="menuitem" data-format="h4"><span class="h-preview h4-p">H4</span> <span>Heading 4</span></button>
+                <button type="button" class="menu-item" role="menuitem" data-format="h5"><span class="h-preview h5-p">H5</span> <span>Heading 5</span></button>
+                <button type="button" class="menu-item" role="menuitem" data-format="h6"><span class="h-preview h6-p">H6</span> <span>Heading 6</span></button>
+              </div>
+            </div>
+
+            <span class="tool-sep" aria-hidden="true"></span>
+
+            <button type="button" class="tool-btn" data-format="bold" title="Bold (Ctrl+B)" aria-label="Bold">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h8a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/><path d="M6 12h9a4 4 0 0 1 4 4 4 4 0 0 1-4 4H6z"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="italic" title="Italic (Ctrl+I)" aria-label="Italic">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="19" y1="4" x2="10" y2="4"/><line x1="14" y1="20" x2="5" y2="20"/><line x1="15" y1="4" x2="9" y2="20"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="strikethrough" title="Strikethrough" aria-label="Strikethrough">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.3 4.9c-2.3-.6-4.4-1-6.2-.9-2.7 0-5.3.7-5.3 3.6 0 1.5 1.1 2.4 2.5 3"/><path d="M14.7 13.7c1.6.6 2.8 1.4 2.8 3.1 0 2.9-2.9 3.6-5.6 3.5-2.1 0-4.3-.5-6.1-1.2"/><line x1="4" y1="12" x2="20" y2="12"/></svg>
+            </button>
+
+            <span class="tool-sep" aria-hidden="true"></span>
+
+            <button type="button" class="tool-btn" data-format="link" title="Insert Link (Ctrl+K)" aria-label="Insert Link">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="image" title="Insert Image" aria-label="Insert Image">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </button>
+
+            <span class="tool-sep" aria-hidden="true"></span>
+
+            <button type="button" class="tool-btn" data-format="ul" title="Bullet List" aria-label="Bullet List">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="ol" title="Numbered List" aria-label="Numbered List">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="10" y1="6" x2="21" y2="6"/><line x1="10" y1="12" x2="21" y2="12"/><line x1="10" y1="18" x2="21" y2="18"/><path d="M4 6h1v4"/><path d="M4 10h2"/><path d="M6 18H4c0-1 2-2 2-3s-1-1.5-2-1"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="task" title="Task Checklist" aria-label="Task Checklist">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 11 12 14 22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="quote" title="Blockquote" aria-label="Blockquote">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21c3 0 7-1 7-8V5c0-1.25-.756-2.017-2-2H4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2 1 0 1 0 1 1v1c0 1-1 2-2 2s-1 .008-1 1.031V20c0 1 0 1 1 1z"/><path d="M15 21c3 0 7-1 7-8V5c0-1.25-.757-2.017-2-2h-4c-1.25 0-2 .75-2 1.972V11c0 1.25.75 2 2 2h.75c0 2.25.25 4-2.75 4v3c0 1 0 1 1 1z"/></svg>
+            </button>
+
+            <span class="tool-sep" aria-hidden="true"></span>
+
+            <button type="button" class="tool-btn" data-format="code" title="Inline Code" aria-label="Inline Code">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="codeblock" title="Code Block" aria-label="Code Block">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><polyline points="8 10 5 12 8 14"/><polyline points="16 10 19 12 16 14"/><line x1="13" y1="8" x2="11" y2="16"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="table" title="Insert Table" aria-label="Insert Table">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="3" y1="15" x2="21" y2="15"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+            </button>
+            <button type="button" class="tool-btn" data-format="hr" title="Horizontal Rule" aria-label="Horizontal Rule">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12"/><circle cx="7" cy="12" r="0.5"/><circle cx="17" cy="12" r="0.5"/></svg>
+            </button>
+          </div>
+
+          <div class="pane-header-actions">
+            <button type="button" class="tool-btn" id="btn-copy-md" title="Copy Markdown to clipboard" aria-label="Copy Markdown">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="btn-expand-editor" title="Expand Editor / Split View" aria-label="Expand Editor">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-body" id="editor-body">
+          <div class="line-numbers" id="line-numbers" aria-hidden="true">1</div>
+          <div class="editor-stack" id="editor-stack">
+            <pre class="editor-highlight" id="editor-highlight" aria-hidden="true"><code id="highlight-code"></code></pre>
+            <textarea
+              id="markdown-input"
+              class="markdown-input"
+              spellcheck="true"
+              autocomplete="off"
+              aria-label="Markdown source editor"
+              placeholder="# Start writing Markdown here...
+
+Try these quick examples:
+- **Bold**, *italic*, and ~~strikethrough~~
+- `inline code` and fenced code blocks
+- [Links](https://example.com) and task lists (- [x] Done)
+- Tables, blockquotes, and horizontal rules (---)
+
+Or click Templates in the top bar to load a starter document."
+            ></textarea>
+          </div>
+        </div>
+      </section>
+
+      <!-- Draggable Split Resizer -->
+      <div
+        class="split-resizer"
+        id="split-resizer"
+        role="separator"
+        aria-orientation="vertical"
+        aria-label="Resize editor and preview panels"
+        aria-valuemin="25"
+        aria-valuemax="75"
+        aria-valuenow="50"
+        tabindex="0"
+        title="Drag to resize panels (double-click to reset)"
+      >
+        <span class="resizer-grip" aria-hidden="true"></span>
+      </div>
+
+      <!-- Right Panel: Live Preview -->
+      <section class="pane preview-pane" id="preview-pane" aria-label="Live Markdown Preview">
+        <div class="pane-header preview-toolbar">
+          <div class="pane-title-group">
+            <span class="pane-label">Live Preview</span>
+          </div>
+
+          <div class="preview-controls">
+            <div class="segmented-control width-control" role="group" aria-label="Preview reading width">
+              <button type="button" class="seg-btn seg-btn-sm" data-width="narrow" title="Narrow reading width (680px)" aria-pressed="false">Narrow</button>
+              <button type="button" class="seg-btn seg-btn-sm is-active" data-width="comfortable" title="Comfortable reading width (820px)" aria-pressed="true">Normal</button>
+              <button type="button" class="seg-btn seg-btn-sm" data-width="full" title="Full panel width" aria-pressed="false">Full</button>
+            </div>
+
+            <span class="tool-sep" aria-hidden="true"></span>
+
+            <button type="button" class="tool-btn" id="btn-outline" title="Toggle Document Outline (Table of Contents)" aria-label="Toggle Document Outline" aria-expanded="false" aria-controls="outline-drawer">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+            <button type="button" class="tool-btn is-active" id="btn-sync-scroll" title="Toggle synchronized scrolling" aria-label="Toggle synchronized scrolling" aria-pressed="true">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="btn-copy-html" title="Copy rendered HTML" aria-label="Copy rendered HTML">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="btn-fullscreen" title="Fullscreen Preview (Esc to exit)" aria-label="Toggle fullscreen preview">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+            </button>
+            <button type="button" class="tool-btn" id="btn-expand-preview" title="Expand Preview / Split View" aria-label="Expand Preview">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="button" class="exit-fullscreen-btn" id="btn-exit-fullscreen" aria-label="Exit fullscreen preview">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v3a2 2 0 0 1-2 2H3m18 0h-3a2 2 0 0 1-2-2V3m0 18v-3a2 2 0 0 1 2-2h3M3 16h3a2 2 0 0 1 2 2v3"/></svg>
+          Exit Fullscreen (Esc)
+        </button>
+
+        <div class="preview-body-wrap">
+          <div class="preview-scroll" id="preview-scroll" data-width="comfortable">
+            <article class="preview-content markdown-body" id="preview-content" aria-live="polite"></article>
+
+            <div class="preview-empty" id="preview-empty" hidden>
+              <div class="empty-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="8" y="6" width="32" height="36" rx="4"/>
+                  <line x1="15" y1="15" x2="33" y2="15"/>
+                  <line x1="15" y1="22" x2="29" y2="22"/>
+                  <line x1="15" y1="29" x2="24" y2="29"/>
+                </svg>
+              </div>
+              <h2>Nothing to preview yet</h2>
+              <p>Start typing Markdown on the left panel, open an existing <code>.md</code> file, or pick a ready-made template to see instant live rendering.</p>
+              <div class="empty-actions">
+                <button type="button" class="btn btn-primary" id="btn-empty-sample">Load Sample Document</button>
+                <button type="button" class="btn btn-secondary" id="btn-empty-template">Use Project Template</button>
+              </div>
+            </div>
+          </div>
+
+          <aside class="outline-drawer" id="outline-drawer" aria-label="Document Outline" hidden>
+            <div class="outline-header">
+              <span class="outline-title">Outline</span>
+              <button type="button" class="icon-btn icon-btn-sm" id="btn-close-outline" aria-label="Close outline" title="Close outline">
+                <svg class="icon icon-xs" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+              </button>
+            </div>
+            <nav class="outline-list" id="outline-list" aria-label="Document headings"></nav>
+          </aside>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Status Bar -->
+    <footer class="statusbar" role="contentinfo">
+      <div class="status-left">
+        <span class="status-item" id="status-doc-name" title="Current document">
+          <span class="status-key">Doc:</span> <strong id="status-doc-text">untitled.md</strong>
+        </span>
+        <span class="status-sep" aria-hidden="true"></span>
+        <span class="status-item" id="status-save" data-state="saved">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="status-save-text">Saved</span>
+        </span>
+      </div>
+
+      <div class="status-right">
+        <span class="status-item status-hide-sm" id="stat-cursor" title="Current editor cursor position">Ln 1, Col 1</span>
+        <span class="status-sep status-hide-sm" aria-hidden="true"></span>
+        <span class="status-item"><strong id="stat-words">0</strong> <span class="stat-label">words</span></span>
+        <span class="status-sep" aria-hidden="true"></span>
+        <span class="status-item" title="Total characters (including spaces and newlines)"><strong id="stat-chars">0</strong> <span class="stat-label">chars</span></span>
+        <span class="status-sep status-hide-xs" aria-hidden="true"></span>
+        <span class="status-item status-hide-xs" title="Characters excluding spaces and whitespace"><strong id="stat-chars-no-spaces">0</strong> <span class="stat-label">no spaces</span></span>
+        <span class="status-sep" aria-hidden="true"></span>
+        <span class="status-item"><strong id="stat-lines">1</strong> <span class="stat-label">lines</span></span>
+        <span class="status-sep status-hide-sm" aria-hidden="true"></span>
+        <span class="status-item status-hide-sm" title="Estimated reading time at 200 words per minute"><span id="stat-reading-time">&lt; 1 min read</span></span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Reusable Confirmation Dialog -->
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="confirm-title" hidden>
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <h3 id="confirm-title">Confirm Action</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="confirm-modal" aria-label="Close dialog">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p id="confirm-message">Are you sure you want to continue?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" id="confirm-cancel">Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirm-ok">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Document Modal -->
+  <div class="modal-backdrop" id="rename-modal" role="dialog" aria-modal="true" aria-labelledby="rename-title" hidden>
+    <form class="modal modal-sm" id="rename-form" novalidate>
+      <div class="modal-header">
+        <h3 id="rename-title">Rename Document</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="rename-modal" aria-label="Close dialog">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <label for="rename-input" class="field-label">Document filename</label>
+        <input type="text" id="rename-input" class="text-input" placeholder="e.g. project-notes.md" maxlength="100" required>
+        <p class="field-hint">The <code>.md</code> extension is added automatically if omitted.</p>
+        <p class="field-error" id="rename-error" role="alert" hidden></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-close-modal="rename-modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Name</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Settings Modal -->
+  <div class="modal-backdrop" id="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
+    <div class="modal modal-md">
+      <div class="modal-header">
+        <h3 id="settings-title">Editor Settings</h3>
+        <button type="button" class="icon-btn modal-close" data-close-modal="settings-modal" aria-label="Close settings">
+          <svg class="icon icon-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-editor-font">Editor font size</label>
+            <span class="setting-desc">Adjust monospace text size in the Markdown editor</span>
+          </div>
+          <div class="range-group">
+            <input type="range" id="setting-editor-font" min="12" max="20" step="1" value="14">
+            <output id="setting-editor-font-val">14px</output>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-preview-font">Preview font size</label>
+            <span class="setting-desc">Adjust reading text size in the Live Preview panel</span>
+          </div>
+          <div class="range-group">
+            <input type="range" id="setting-preview-font" min="13" max="20" step="1" value="15">
+            <output id="setting-preview-font-val">15px</output>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-word-wrap">Word wrap</label>
+            <span class="setting-desc">Wrap long lines in the editor to fit panel width</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-word-wrap" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-highlight">Syntax highlighting</label>
+            <span class="setting-desc">Subtle Markdown highlighting inside the editor</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-highlight" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-sync-scroll">Synchronized scrolling</label>
+            <span class="setting-desc">Keep editor and preview scrolling proportionally</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-sync-scroll" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-autosave">Automatic saving</label>
+            <span class="setting-desc">Save changes automatically to browser LocalStorage</span>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="setting-autosave" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row">
+          <div class="setting-info">
+            <label for="setting-tab-size">Tab indentation</label>
+            <span class="setting-desc">Spaces inserted when pressing the Tab key</span>
+          </div>
+          <select id="setting-tab-size" class="select-input">
+            <option value="2">2 spaces</option>
+            <option value="4">4 spaces</option>
+          </select>
+        </div>
+
+        <div class="settings-section-title">Keyboard Shortcuts</div>
+        <div class="shortcuts-grid">
+          <div class="shortcut-row"><span>Bold</span><kbd>Ctrl + B</kbd></div>
+          <div class="shortcut-row"><span>Italic</span><kbd>Ctrl + I</kbd></div>
+          <div class="shortcut-row"><span>Insert Link</span><kbd>Ctrl + K</kbd></div>
+          <div class="shortcut-row"><span>Save Document</span><kbd>Ctrl + S</kbd></div>
+          <div class="shortcut-row"><span>Open File</span><kbd>Ctrl + O</kbd></div>
+          <div class="shortcut-row"><span>New Document</span><kbd>Ctrl + N</kbd></div>
+        </div>
+
+        <div class="settings-about">
+          <strong>Markdown Live Previewer</strong> &mdash; Individual JavaScript Capstone Project<br>
+          GOKUL M (25BCS112) &bull; KG College of Arts and Science &bull; Trainer: Mr. Moses
+        </div>
+      </div>
+      <div class="modal-footer modal-footer-between">
+        <button type="button" class="btn btn-secondary" id="btn-reset-settings">Reset Defaults</button>
+        <button type="button" class="btn btn-primary" data-close-modal="settings-modal">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Vendor Libraries (bundled locally for offline support) -->
+  <script src="js/vendor/marked.min.js"></script>
+  <script src="js/vendor/purify.min.js"></script>
+
+  <!-- Application Modules -->
+  <script src="js/utils.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/theme.js"></script>
+  <script src="js/markdown.js"></script>
+  <script src="js/statistics.js"></script>
+  <script src="js/editor.js"></script>
+  <script src="js/preview.js"></script>
+  <script src="js/toolbar.js"></script>
+  <script src="js/templates.js"></script>
+  <script src="js/file-manager.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

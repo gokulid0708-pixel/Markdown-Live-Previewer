@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="40" height="40" role="img" aria-label="Markdown Live Previewer Logo">
+  <defs>
+    <linearGradient id="mlp-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#4f46e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="10" fill="url(#mlp-grad)"/>
+  <path d="M9.5 26.5V13.5h3.2l4.1 6.2 4.1-6.2h3.2v13h-3.1v-7.7l-4.2 6.2h-.1l-4.1-6.2v7.7H9.5z" fill="#ffffff"/>
+  <path d="M29.2 13.5v8.2h2.7l-4.2 4.8-4.2-4.8h2.7v-8.2h3z" fill="#c7d2fe"/>
+</svg>
